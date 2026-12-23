@@ -3,7 +3,8 @@ import re
 
 from . import draft as d
 
-FIGURE = re.compile(r"[$€£]\s?\d[\d,.]*|\b\d[\d,.]*\s?(?:%|percent\b)|\b\d+x\b", re.I)
+FIGURE = re.compile(r"[$€£]\s?\d[\d,.]*|\b\d[\d,.]*\s?(?:%|percent\b)|\b\d+x\b|\b\d{1,3}(?:,\d{3})+\b|\b\d{3,}\b", re.I)
+LINK = re.compile(r"""\]\(\s*<?([^)\s>]+)|\bhref\s*=\s*["']?([^"'\s>]+)|(https?://[^\s)\]>"'<]+)""", re.I)
 SOURCE_TALK = re.compile(r"\b(reddit|subreddit|upvotes?|forum thread|commenters?)\b", re.I)
 
 
@@ -35,15 +36,20 @@ def run(draft, topic, config):
     check("page title length", 0 < len(title) <= 60, f"{len(title)} characters, limit 60")
     check("description length", 0 < len(desc) <= 155, f"{len(desc)} characters, limit 155")
 
-    links = re.findall(r"(?<!!)\[[^\]]+\]\(([^)\s]+)\)", text)
+    links = [next(filter(None, m)).rstrip(".,;:!?") for m in LINK.findall(text)]
     allowed = {p["url"] for p in config["pages"]} | {s["url"] for s in topic.get("sources", [])}
     unknown = [u for u in links if u not in allowed]
     own = [u for u in links if u in {p["url"] for p in config["pages"]}]
-    check("no invented links", not unknown, ", ".join(unknown))
+    check("no invented links", not unknown, ", ".join(dict.fromkeys(unknown)))
+    check("no raw HTML", not re.search(r"<[a-z/!]", text, re.I))
     check("links to your own pages", len(set(own)) >= config.get("min_own_links", 2), f"{len(set(own))} found")
     check("questions answered", len(d.faq(blog)) >= 2, f"{len(d.faq(blog))} found")
 
-    unmarked = FIGURE.findall(d.CLAIM.sub("", blog))
+    # Slides, captions, and search text have no room for markers, so their figures must match a marked claim.
+    marked = " ".join(d.claims(blog))
+    short = " ".join([title, desc, draft["carousel"], draft["caption"]])
+    unmarked = FIGURE.findall(LINK.sub("", d.CLAIM.sub("", blog)))
+    unmarked += [f for f in FIGURE.findall(short) if f not in marked]
     check("every figure is marked as a claim", not unmarked, ", ".join(unmarked[:5]))
     check("no mention of where the research came from", not SOURCE_TALK.search(text))
     everything = " ".join([text, title, desc, draft["carousel"], draft["caption"]])

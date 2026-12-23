@@ -79,5 +79,33 @@ class Writer(unittest.TestCase):
         self.assertEqual(writer.write(TOPIC, CONFIG, lambda _: next(replies)), bad)
 
 
+class Audit(unittest.TestCase):
+    """Problems found by trying to fool the checks."""
+
+    def test_every_kind_of_link_is_checked(self):
+        for link in ("https://bad.example/x", '[a](/made-up "title")', '<a href="https://bad.example">a</a>'):
+            with self.subTest(link):
+                self.assertTrue(any("invented" in f for f in failed(GOOD.replace("They forgot, or", link + " They forgot, or"))))
+
+    def test_figures_outside_the_post_are_checked(self):
+        for old, new in (("You lose the hour and the client.", "You lose 45% of income."), ("simply forgot", "forgot 45% of the time"),
+                         ("They forgot, or", "We asked 500 clients. They forgot, or")):
+            with self.subTest(new):
+                self.assertTrue(any("figure" in f for f in failed(GOOD.replace(old, new))))
+        self.assertEqual(failed(GOOD.replace("Say how the deposit helps the client.", "Start with 20% of the price.")), [])
+
+    def test_markup_cannot_close_a_script_tag(self):
+        text = GOOD.replace("Send one the day before.", "</script>Send one the day before.")
+        self.assertNotIn("</script>", draft.schema(draft.parse(text), CONFIG))
+
+    def test_brackets_inside_a_claim(self):
+        self.assertEqual(draft.without_markers("[CLAIM: see [this] now]"), "see [this] now")
+
+    def test_a_bad_second_reply_does_not_lose_the_first_draft(self):
+        bad = GOOD.replace("(/reminders)", "(/made-up)")
+        replies = iter([bad, "garbage"])
+        self.assertEqual(writer.write(TOPIC, CONFIG, lambda _: next(replies)), bad)
+
+
 if __name__ == "__main__":
     unittest.main()

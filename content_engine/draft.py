@@ -3,7 +3,7 @@ import json
 import re
 
 SECTIONS = ("METADATA", "BLOG", "CAROUSEL", "CAPTION")
-CLAIM = re.compile(r"\[CLAIM:\s*([^\]]+)\]")
+CLAIM = re.compile(r"\[CLAIM:\s*((?:[^\[\]]|\[[^\]]*\])+)\]")  # allows [brackets] inside
 
 
 def parse(text):
@@ -42,7 +42,7 @@ def slides(carousel):
     """'Headline | body' lines to slides."""
     out = []
     for line in filter(str.strip, carousel.splitlines()):
-        head, sep, body = re.sub(r"^\s*Slide \d+[^:]*:\s*", "", line).partition("|")
+        head, sep, body = without_markers(re.sub(r"^\s*Slide \d+[^:]*:\s*", "", line)).partition("|")
         if not sep or not head.strip():
             raise ValueError(f"slide needs 'headline | body': {line.strip()!r}")
         out.append({"headline": head.strip(), "body": body.strip()})
@@ -67,4 +67,5 @@ def schema(draft, config):
     if pairs:
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in pairs]})
-    return json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=2)
+    # "<" is escaped so the text cannot close the script tag this gets pasted into.
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=2).replace("<", "\\u003c")

@@ -7,8 +7,8 @@ from . import draft as d
 
 def _inline(text):
     text = html.escape(text)
-    text = re.sub(r"\[CLAIM:\s*([^\]]+)\]", r"<mark>\1</mark>", text)
-    text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)", r'<a href="\2">\1</a>', text)
+    text = d.CLAIM.sub(r"<mark>\1</mark>", text)
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+|/(?!/)[^)\s]*)\)", r'<a href="\2">\1</a>', text)
     return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
 
 

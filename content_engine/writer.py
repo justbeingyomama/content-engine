@@ -92,13 +92,17 @@ def ask_claude(prompt):
 
 def write(topic, config, ask=ask_claude, fixes=1):
     """Write, check, and give the model a limited number of tries to fix failed checks."""
-    best = best_failed = None
+    best = best_rank = None
     notes = ""
     for _ in range(fixes + 1):
         text = ask(build_prompt(topic, config, notes))
-        failed = checks.failures(checks.run(draft.parse(text), topic, config))
-        if best is None or len(failed) < len(best_failed):
-            best, best_failed = text, failed
+        try:
+            failed = checks.failures(checks.run(draft.parse(text), topic, config))
+            rank = len(failed)
+        except ValueError as error:  # sections are missing, so this counts as the worst result
+            failed, rank = [str(error)], 1000
+        if best is None or rank < best_rank:
+            best, best_rank = text, rank
         if not failed:
             break
         notes = ("Your last draft is below. Fix these problems and change nothing else: "

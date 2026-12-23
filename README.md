@@ -10,7 +10,7 @@ This is a generic version of a tool I built for an in-house marketing team. The 
 
 1. Picks a playbook for the post type: how-to, answer, list, cost, comparison, or standard.
 2. Builds a writing prompt from your business, your pages, and your research.
-3. Runs 15 checks on the draft, such as invented links and figures nobody marked.
+3. Runs 16 checks on the draft, such as invented links and figures nobody marked, in the post, the slides, and the caption.
 4. Sends failed checks back to Claude once, then keeps the better draft.
 5. Writes a review page, search markup, and a slide file for [Carousel Studio](https://github.com/justbeingyomama/carousel-studio).
 
