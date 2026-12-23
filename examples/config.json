@@ -1,0 +1,14 @@
+{
+  "business": "Example Booking Co",
+  "site": "example.com",
+  "audience": "owners of small photo, yoga, and music studios",
+  "offers": ["online booking", "reminders", "deposits"],
+  "pages": [
+    {"title": "Online booking", "url": "/booking"},
+    {"title": "Automatic reminders", "url": "/reminders"},
+    {"title": "How to write a cancellation policy", "url": "/blog/cancellation-policy"}
+  ],
+  "word_range": [250, 700],
+  "min_own_links": 2,
+  "banned": ["game changer", "unlock the power", "seamless"]
+}

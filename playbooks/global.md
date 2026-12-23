@@ -1,0 +1,7 @@
+- Write for one busy reader. Use plain words and short, active sentences.
+- Use one main heading with the search term. Repeat the term in the first 100 words and in one subheading.
+- Put any number, price, percentage, quote, or named study inside [CLAIM: ...] so a person can verify it. Never invent one.
+- Link only to the pages and sources listed below.
+- Near the end, add "## FAQ" with 2 or 3 questions as ### headings.
+- Finish with one short paragraph that names one next step.
+- Do not use em dashes.

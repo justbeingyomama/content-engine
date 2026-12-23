@@ -1,0 +1,1 @@
+- Say who each option suits. Compare the same points for every option. Be fair to the other options.

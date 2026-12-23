@@ -1,0 +1,1 @@
+- Explain what changes the price before giving any price. Say when paying more is worth it and when it is not.

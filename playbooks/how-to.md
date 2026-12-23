@@ -1,0 +1,1 @@
+- Give numbered steps in the order the reader does them. Say what they need first and how to tell each step worked.
